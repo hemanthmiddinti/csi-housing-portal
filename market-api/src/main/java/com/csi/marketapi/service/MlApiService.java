@@ -3,6 +3,7 @@ package com.csi.marketapi.service;
 import com.csi.marketapi.model.WhatIfRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -41,6 +42,7 @@ public class MlApiService {
 
         Map<?, ?> response = restClient.post()
             .uri("/predict")
+            .contentType(MediaType.APPLICATION_JSON)
             .body(payload)
             .retrieve()
             .body(Map.class);
