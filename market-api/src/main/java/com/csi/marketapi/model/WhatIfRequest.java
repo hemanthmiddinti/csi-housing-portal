@@ -1,11 +1,13 @@
 package com.csi.marketapi.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public record WhatIfRequest(
-    double squareFootage,
-    int bedrooms,
-    double bathrooms,
-    int yearBuilt,
-    double lotSize,
-    double distanceToCityCenter,
-    double schoolRating
+    @JsonProperty("squareFootage")        double squareFootage,
+    @JsonProperty("bedrooms")             int bedrooms,
+    @JsonProperty("bathrooms")            double bathrooms,
+    @JsonProperty("yearBuilt")            int yearBuilt,
+    @JsonProperty("lotSize")              double lotSize,
+    @JsonProperty("distanceToCityCenter") double distanceToCityCenter,
+    @JsonProperty("schoolRating")         double schoolRating
 ) {}
