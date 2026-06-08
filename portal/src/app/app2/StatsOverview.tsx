@@ -5,7 +5,12 @@ import { getMarketStats } from "@/lib/api";
 import { SkeletonStatGrid } from "@/components/Skeleton";
 
 function fmt(n: number) {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(n);
 }
 
 export default function StatsOverview() {
