@@ -8,6 +8,6 @@ RUN mvn package -DskipTests -q
 FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 COPY --from=build /build/target/*.jar app.jar
-COPY "House Price Dataset.csv" /data/house_prices.csv
+COPY ["House Price Dataset.csv", "/data/house_prices.csv"]
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

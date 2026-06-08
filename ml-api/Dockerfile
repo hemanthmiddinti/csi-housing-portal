@@ -6,7 +6,7 @@ COPY ml-api/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY ml-api/ .
-COPY "House Price Dataset.csv" /data/house_prices.csv
+COPY ["House Price Dataset.csv", "/data/house_prices.csv"]
 
 RUN python train.py
 
