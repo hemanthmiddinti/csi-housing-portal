@@ -8,6 +8,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY ml-api/ .
 COPY ["House Price Dataset.csv", "/data/house_prices.csv"]
 
+ENV DATA_PATH=/data/house_prices.csv
 RUN python train.py
 
 EXPOSE 8000
