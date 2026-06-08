@@ -96,13 +96,22 @@ export async function whatIf(req: WhatIfRequest): Promise<{ predicted_price: num
   });
 }
 
-export function getExportCsvUrl(filters?: RecordFilter): string {
+function buildFilterParams(filters?: RecordFilter): string {
   const params = new URLSearchParams();
   if (filters?.bedrooms) params.set("bedrooms", String(filters.bedrooms));
   if (filters?.minPrice) params.set("minPrice", String(filters.minPrice));
   if (filters?.maxPrice) params.set("maxPrice", String(filters.maxPrice));
   if (filters?.minYear) params.set("minYear", String(filters.minYear));
   if (filters?.maxYear) params.set("maxYear", String(filters.maxYear));
-  const qs = params.toString();
+  return params.toString();
+}
+
+export function getExportCsvUrl(filters?: RecordFilter): string {
+  const qs = buildFilterParams(filters);
   return `${MARKET_API}/api/export/csv${qs ? `?${qs}` : ""}`;
+}
+
+export function getExportPdfUrl(filters?: RecordFilter): string {
+  const qs = buildFilterParams(filters);
+  return `${MARKET_API}/api/export/pdf${qs ? `?${qs}` : ""}`;
 }

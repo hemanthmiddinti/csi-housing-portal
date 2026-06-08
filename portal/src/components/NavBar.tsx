@@ -2,34 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 
 const links = [
   { href: "/", label: "Home", exact: true },
   { href: "/app1", label: "Property Estimator" },
   { href: "/app2", label: "Market Analysis" },
 ];
-
-function ModelStatusDot() {
-  const [status, setStatus] = useState<"loading" | "ok" | "down">("loading");
-
-  useEffect(() => {
-    const ML_URL = process.env.NEXT_PUBLIC_ESTIMATOR_API_URL || "http://localhost:8001";
-    fetch(`${ML_URL}/health`)
-      .then((r) => setStatus(r.ok ? "ok" : "down"))
-      .catch(() => setStatus("down"));
-  }, []);
-
-  const colors = { loading: "bg-slate-400 animate-pulse-dot", ok: "bg-emerald-400", down: "bg-red-400" };
-  const labels = { loading: "Checking…", ok: "Services online", down: "Services offline" };
-
-  return (
-    <div className="flex items-center gap-1.5 text-xs text-slate-400">
-      <span className={`w-2 h-2 rounded-full ${colors[status]}`} />
-      {labels[status]}
-    </div>
-  );
-}
 
 export default function NavBar() {
   const pathname = usePathname();
@@ -40,7 +18,7 @@ export default function NavBar() {
         <Link href="/" className="font-bold text-lg tracking-tight text-indigo-400 shrink-0">
           CSI Housing
         </Link>
-        <div className="flex gap-1 flex-1">
+        <div className="flex gap-1">
           {links.map((l) => {
             const active = l.exact ? pathname === l.href : pathname.startsWith(l.href);
             return (
@@ -58,7 +36,6 @@ export default function NavBar() {
             );
           })}
         </div>
-        <ModelStatusDot />
       </div>
     </nav>
   );
