@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getMarketStats } from "@/lib/api";
+import { SkeletonStatGrid } from "@/components/Skeleton";
 
 function fmt(n: number) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
@@ -21,13 +22,7 @@ export default function StatsOverview() {
     <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-4 text-sm">{error}</div>
   );
 
-  if (!stats) return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-      {[...Array(4)].map((_, i) => (
-        <div key={i} className="bg-white rounded-xl border border-slate-200 p-5 animate-pulse h-24" />
-      ))}
-    </div>
-  );
+  if (!stats) return <SkeletonStatGrid count={7} />;
 
   const price = stats.price as Record<string, number>;
 

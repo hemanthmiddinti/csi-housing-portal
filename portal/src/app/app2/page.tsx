@@ -5,7 +5,9 @@ import StatsOverview from "./StatsOverview";
 import SegmentsChart from "./SegmentsChart";
 import RecordsTable from "./RecordsTable";
 import WhatIfTool from "./WhatIfTool";
+import PrintReport from "./PrintReport";
 import { useMarketFilters } from "@/hooks/useMarketFilters";
+import { useToast } from "@/components/Toast";
 import { getExportCsvUrl } from "@/lib/api";
 
 type Tab = "overview" | "records" | "whatif";
@@ -13,6 +15,7 @@ type Tab = "overview" | "records" | "whatif";
 export default function App2Page() {
   const [tab, setTab] = useState<Tab>("overview");
   const { filters, setFilter, reset } = useMarketFilters();
+  const { toast } = useToast();
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "overview", label: "Market Overview" },
@@ -21,20 +24,24 @@ export default function App2Page() {
   ];
 
   return (
-    <div>
+    <div className="animate-fade-in">
       <div className="flex items-center justify-between mb-1">
         <h1 className="text-2xl font-bold text-slate-900">Property Market Analysis</h1>
-        <a
-          href={getExportCsvUrl(filters)}
-          download
-          className="text-sm bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg transition-colors"
-        >
-          Export CSV
-        </a>
+        <div className="flex gap-2 no-print">
+          <PrintReport />
+          <a
+            href={getExportCsvUrl(filters)}
+            download
+            onClick={() => toast("CSV download started", "success")}
+            className="text-sm bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg transition-colors"
+          >
+            Export CSV
+          </a>
+        </div>
       </div>
       <p className="text-slate-500 mb-6 text-sm">Aggregate statistics and analysis from the housing dataset</p>
 
-      <div className="flex gap-2 mb-6 border-b border-slate-200">
+      <div className="flex gap-2 mb-6 border-b border-slate-200 no-print">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -51,17 +58,23 @@ export default function App2Page() {
       </div>
 
       {tab === "overview" && (
-        <div className="space-y-6">
+        <div className="space-y-6 animate-fade-in print-page">
           <StatsOverview />
           <SegmentsChart />
         </div>
       )}
 
       {tab === "records" && (
-        <RecordsTable filters={filters} setFilter={setFilter} reset={reset} />
+        <div className="animate-fade-in">
+          <RecordsTable filters={filters} setFilter={setFilter} reset={reset} />
+        </div>
       )}
 
-      {tab === "whatif" && <WhatIfTool />}
+      {tab === "whatif" && (
+        <div className="animate-fade-in">
+          <WhatIfTool />
+        </div>
+      )}
     </div>
   );
 }
