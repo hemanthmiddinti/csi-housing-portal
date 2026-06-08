@@ -1,11 +1,20 @@
+import logging
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
+
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s - %(message)s",
+)
+logger = logging.getLogger("estimator-api")
 
 ML_API_URL = os.environ.get("ML_API_URL", "http://ml-api:8000")
 
@@ -24,6 +33,12 @@ app.add_middleware(
 
 # In-memory history store (per-process, suitable for demo)
 history: list[dict] = []
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    logger.exception("Unhandled error on %s %s", request.method, request.url)
+    return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 
 class HouseFeatures(BaseModel):
@@ -48,6 +63,8 @@ def health():
 
 @app.post("/estimate", tags=["Estimation"])
 async def estimate(request: BatchEstimateRequest):
+    logger.info("Estimate request — %d house(s)", len(request.houses))
+
     payload = {
         "houses": [
             {
@@ -68,22 +85,25 @@ async def estimate(request: BatchEstimateRequest):
             resp = await client.post(f"{ML_API_URL}/predict", json=payload)
             resp.raise_for_status()
         except httpx.HTTPStatusError as e:
+            logger.error("ML API returned %s: %s", e.response.status_code, e.response.text)
             raise HTTPException(status_code=502, detail=f"ML API error: {e.response.text}")
         except httpx.RequestError as e:
+            logger.error("ML API unreachable: %s", e)
             raise HTTPException(status_code=503, detail=f"ML API unreachable: {str(e)}")
 
     predictions = resp.json()["predictions"]
-
     results = []
+
     for i, (house, pred) in enumerate(zip(request.houses, predictions)):
         entry = {
             "id": str(uuid.uuid4()),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "label": house.label or f"Property {len(history) + i + 1}",
             "features": house.model_dump(exclude={"label"}),
             "predicted_price": pred["predicted_price"],
         }
         results.append(entry)
+        logger.info("Estimated '%s' → $%.2f", entry["label"], entry["predicted_price"])
 
     history.extend(results)
     return {"results": results}
@@ -91,12 +111,14 @@ async def estimate(request: BatchEstimateRequest):
 
 @app.get("/history", tags=["History"])
 def get_history():
+    logger.info("History requested — %d entries", len(history))
     return {"history": list(reversed(history))}
 
 
 @app.delete("/history", tags=["History"])
 def clear_history():
     history.clear()
+    logger.info("History cleared")
     return {"message": "History cleared"}
 
 
@@ -106,6 +128,10 @@ async def model_info():
         try:
             resp = await client.get(f"{ML_API_URL}/model-info")
             resp.raise_for_status()
+        except httpx.HTTPStatusError as e:
+            logger.error("ML API model-info error: %s", e.response.text)
+            raise HTTPException(status_code=502, detail=f"ML API error: {e.response.text}")
         except httpx.RequestError as e:
+            logger.error("ML API unreachable: %s", e)
             raise HTTPException(status_code=503, detail=str(e))
     return resp.json()

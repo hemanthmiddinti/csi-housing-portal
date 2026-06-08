@@ -4,6 +4,9 @@ import com.csi.marketapi.model.HouseRecord;
 import com.csi.marketapi.model.WhatIfRequest;
 import com.csi.marketapi.service.DatasetService;
 import com.csi.marketapi.service.MlApiService;
+import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -11,12 +14,13 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api")
 @CrossOrigin(origins = "*")
 public class MarketController {
+
+    private static final Logger log = LoggerFactory.getLogger(MarketController.class);
 
     private final DatasetService datasetService;
     private final MlApiService mlApiService;
@@ -33,11 +37,13 @@ public class MarketController {
 
     @GetMapping("/stats")
     public Map<String, Object> stats() {
+        log.info("GET /api/stats");
         return datasetService.getStats();
     }
 
     @GetMapping("/segments")
     public Map<String, Object> segments() {
+        log.info("GET /api/segments");
         return datasetService.getSegments();
     }
 
@@ -49,17 +55,21 @@ public class MarketController {
         @RequestParam(required = false) Integer minYear,
         @RequestParam(required = false) Integer maxYear
     ) {
+        log.info("GET /api/records — bedrooms={} minPrice={} maxPrice={} minYear={} maxYear={}",
+            bedrooms, minPrice, maxPrice, minYear, maxYear);
         return datasetService.filter(bedrooms, minPrice, maxPrice, minYear, maxYear);
     }
 
     @PostMapping("/whatif")
-    public Map<String, Object> whatIf(@RequestBody WhatIfRequest request) {
+    public Map<String, Object> whatIf(@Valid @RequestBody WhatIfRequest request) {
+        log.info("POST /api/whatif — request: {}", request);
         double predicted = mlApiService.predict(request);
         return Map.of("predicted_price", Math.round(predicted * 100.0) / 100.0);
     }
 
     @GetMapping("/model-info")
     public Map<?, ?> modelInfo() {
+        log.info("GET /api/model-info");
         return mlApiService.getModelInfo();
     }
 
@@ -72,6 +82,7 @@ public class MarketController {
         @RequestParam(required = false) Integer maxYear
     ) {
         List<HouseRecord> data = datasetService.filter(bedrooms, minPrice, maxPrice, minYear, maxYear);
+        log.info("GET /api/export/csv — {} records", data.size());
 
         StringBuilder csv = new StringBuilder();
         csv.append("id,square_footage,bedrooms,bathrooms,year_built,lot_size,distance_to_city_center,school_rating,price\n");

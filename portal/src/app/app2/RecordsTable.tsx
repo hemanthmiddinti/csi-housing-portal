@@ -55,7 +55,10 @@ export default function RecordsTable({ filters, setFilter, reset }: Props) {
     setLoading(true);
     getRecords(filters)
       .then((rows) => setData(rows as HouseRow[]))
-      .catch(console.error)
+      .catch((err: Error) => {
+        console.error("[RecordsTable] Failed to fetch records:", err.message);
+        setData([]);
+      })
       .finally(() => setLoading(false));
   }, [filters]);
 
