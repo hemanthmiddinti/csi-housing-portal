@@ -5,6 +5,7 @@ import StatsOverview from "./StatsOverview";
 import SegmentsChart from "./SegmentsChart";
 import RecordsTable from "./RecordsTable";
 import WhatIfTool from "./WhatIfTool";
+import PrintReport from "./PrintReport";
 import { useMarketFilters } from "@/hooks/useMarketFilters";
 import { useToast } from "@/components/Toast";
 import { getExportCsvUrl } from "@/lib/api";
@@ -26,14 +27,17 @@ export default function App2Page() {
     <div className="animate-fade-in">
       <div className="flex items-center justify-between mb-1">
         <h1 className="text-2xl font-bold text-slate-900">Property Market Analysis</h1>
-        <a
-          href={getExportCsvUrl(filters)}
-          download
-          onClick={() => toast("CSV download started", "success")}
-          className="text-sm bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg transition-colors no-print"
-        >
-          Export CSV
-        </a>
+        <div className="flex gap-2 no-print">
+          <PrintReport />
+          <a
+            href={getExportCsvUrl(filters)}
+            download
+            onClick={() => toast("CSV download started", "success")}
+            className="text-sm bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg transition-colors"
+          >
+            Export CSV
+          </a>
+        </div>
       </div>
       <p className="text-slate-500 mb-6 text-sm">Aggregate statistics and analysis from the housing dataset</p>
 
